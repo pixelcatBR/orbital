@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Orbital</title>
+<style>
+:root{--fundo:#0e1324;--painel:#19213c;--linha:#2b375f;--texto:#eef1ff;--suave:#a3aed3;--azul:#53c8ff;--laranja:#ffb25c}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(900px 500px at 85% -10%,#2a2f6b80,transparent),var(--fundo) fixed;color:var(--texto);font:15px/1.55 "Segoe UI",Ubuntu,system-ui,sans-serif;min-height:100vh;padding-left:210px}
+header{position:fixed;inset:0 auto 0 0;width:210px;display:flex;flex-direction:column;gap:22px;padding:24px 14px;background:#141b33;border-right:1px solid var(--linha)}
+h1{font-size:23px;letter-spacing:.06em;padding:0 8px}
+h1 i{display:inline-block;width:30px;height:12px;border:2px solid var(--laranja);border-radius:50%;transform:rotate(-28deg);margin-right:9px;box-shadow:0 0 14px #ffb25c80}
+button,input{font:inherit;color:inherit;border-radius:8px;border:1px solid var(--linha);background:#ffffff08;padding:9px 16px}
+button{cursor:pointer;transition:.18s}button:hover{border-color:var(--azul)}button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+button.forte{background:linear-gradient(135deg,#7adcff,#3f9bff);border:0;color:#06101f;font-weight:700;padding:11px 26px}
+button.forte:hover:not(:disabled){filter:brightness(1.1);box-shadow:0 6px 22px #3f9bff66}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{border:0;background:none;text-align:left;color:var(--suave)}
+nav button:hover{background:#ffffff0c}
+nav button.ativo{color:var(--texto);background:linear-gradient(90deg,#53c8ff33,transparent);box-shadow:inset 3px 0 var(--azul)}
+#busca{order:-1;width:100%}
+h1{order:-2}
+main{max-width:1200px;margin:auto;padding:28px 32px}
+#destaque{display:grid;min-height:390px;border-radius:16px;overflow:hidden;margin-bottom:30px;border:1px solid var(--linha);box-shadow:0 20px 50px #0008}
+#destaque>*{grid-area:1/1}
+.capa{position:relative;background:linear-gradient(135deg,#3c4f94,#1b2341) center/cover}
+#info{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:32px;background:linear-gradient(90deg,#0b1020f2 25%,#0b1020b0 55%,transparent)}
+#info>*{max-width:520px}
+#info h2{font-size:38px;line-height:1.15}
+#info p{color:#d3daf5;white-space:pre-wrap;overflow:auto;max-height:110px}
+.acoes{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+#grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.cartao{padding:0;text-align:left;overflow:hidden;background:var(--painel);border-radius:12px}
+.cartao:hover{transform:translateY(-4px);box-shadow:0 14px 30px #0009}
+.cartao.sel{border-color:var(--azul);box-shadow:0 0 0 1px var(--azul)}
+.cartao .capa{display:block;aspect-ratio:16/9}
+.cartao .capa[data-letra]::after{content:attr(data-letra);position:absolute;inset:0;display:grid;place-items:center;font-size:52px;font-weight:700;color:#ffffff40}
+.cartao b,.cartao small{display:block;padding:0 14px}.cartao b{padding-top:11px;font-size:16px}
+small{color:var(--suave)}.cartao small{padding-bottom:13px;text-transform:capitalize}
+#vazio{text-align:center;padding:12vh 20px}
+#vazio::before{content:"";display:block;width:190px;height:72px;margin:0 auto 60px;border:2px solid var(--laranja);border-radius:50%;transform:rotate(-22deg);background:radial-gradient(circle,#53c8ff 0 27px,transparent 28px);box-shadow:0 0 30px #ffb25c40}
+#vazio h2{font-size:32px}#vazio p{color:var(--suave);margin:10px 0 24px}
+#nomes{margin-top:20px}
+.lista{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;margin-bottom:10px;background:var(--painel);border:1px solid var(--linha);border-radius:10px}
+dialog{background:var(--painel);color:var(--texto);border:1px solid var(--laranja);border-radius:14px;padding:28px;max-width:470px;margin:auto}
+dialog::backdrop{background:#050814cc;backdrop-filter:blur(4px)}
+dialog p{margin:12px 0 18px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:850px){body{padding-left:170px}header{width:170px}main{padding:18px}#info h2{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header>
+  <h1><i></i>Orbital</h1>
+  <nav><button data-aba="loja">Loja</button><button data-aba="biblioteca">Biblioteca</button><button data-aba="listas">Listas</button></nav>
+  <input id="busca" placeholder="Buscar jogo">
+</header>
+<main>
+  <div id="vazio" hidden><h2></h2><p></p><button class="forte adicionar">Adicionar arquivos JSON</button></div>
+  <section id="vitrine" hidden><div id="destaque"><div class="capa"></div><div id="info"></div></div><div id="grade"></div></section>
+  <section id="listas" hidden><button class="forte adicionar">Adicionar arquivos JSON</button><div id="nomes"></div></section>
+</main>
+<input type="file" id="arquivos" accept=".json" multiple hidden>
+<dialog><h3>Baixar e executar?</h3><p></p><form method="dialog" class="acoes"><button value="nao">Cancelar</button><button value="sim" class="forte">Baixar e executar</button></form></dialog>
+<script>
+const $=s=>document.querySelector(s);
+let dados, aba="loja", sel=null, api;
+function el(tag,texto,classe){const e=document.createElement(tag);if(texto)e.textContent=texto;if(classe)e.className=classe;return e}
+function botao(texto,acao,classe){const b=el("button",texto,classe);b.onclick=acao;return b}
+function capa(e,j){if(j.capa)delete e.dataset.letra;else e.dataset.letra=j.nome.charAt(0).toUpperCase();e.style.backgroundImage=j.capa?`url(${JSON.stringify(j.capa)})`:""}
+async function atualizar(){dados=await api.estado();desenhar()}
+function desenhar(){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("ativo",b.dataset.aba===aba));
+  const termo=$("#busca").value.toLowerCase();
+  const jogos=dados.jogos.filter(j=>(aba!=="biblioteca"||j.baixado)&&j.nome.toLowerCase().includes(termo));
+  const inicio=!dados.listas.length;
+  $("#listas").hidden=inicio||aba!=="listas";
+  $("#vitrine").hidden=inicio||aba==="listas"||!jogos.length;
+  $("#vazio").hidden=!(inicio||(aba!=="listas"&&!jogos.length));
+  $("#vazio h2").textContent=inicio?"Monte sua loja":"Nada por aqui";
+  $("#vazio p").textContent=inicio?"Envie um ou mais arquivos JSON com os seus jogos.":"Nenhum jogo encontrado nesta aba.";
+  $("#nomes").replaceChildren(...dados.listas.map(n=>{const d=el("div","","lista");d.append(el("span",n),botao("Remover",async()=>{await api.remover_lista(n);atualizar()}));return d}));
+  if(!jogos.length)return;
+  const j=jogos.find(x=>x.id===sel)||jogos[0];sel=j.id;
+  $("#grade").replaceChildren(...jogos.map(g=>{
+    const c=botao("",()=>{sel=g.id;desenhar();scrollTo(0,0)},"cartao"+(g.id===sel?" sel":""));
+    const img=el("span","","capa");capa(img,g);
+    c.append(img,el("b",g.nome),el("small",g.baixado?"Na biblioteca":g.sistema.join(", ")));return c}));
+  detalhe(j);
+}
+async function detalhe(j){
+  const p=await api.progresso(j.id);
+  if(sel!==j.id)return;
+  capa($("#destaque .capa"),j);
+  const acoes=el("div","","acoes");
+  const serve=j.sistema.includes(j.sistema.includes(dados.so)||dados.so!=="linux"?dados.so:"windows");
+  if(p&&p.ativo){const b=botao(p.pct<0?"Baixando…":`Baixando ${p.pct}%`,null,"forte");b.disabled=true;acoes.append(b)}
+  else if(j.baixado)acoes.append(botao("Abrir",async()=>{const e=await api.abrir(j.id);if(e)alert(e)},"forte"),botao("Apagar download",async()=>{await api.apagar(j.id);atualizar()}));
+  else{const b=botao(serve?"Baixar":"Indisponível no seu sistema",()=>confirmar(j),"forte");b.disabled=!serve;acoes.append(b)}
+  const info=[el("h2",j.nome),el("small",`Sistemas: ${j.sistema.join(", ")}. Lista: ${j.lista}`),el("p",j.descricao)];
+  if(p&&p.erro)info.push(el("small","Falhou: "+p.erro));
+  $("#info").replaceChildren(...info,acoes);
+}
+function confirmar(j){
+  const d=$("dialog");
+  d.querySelector("p").textContent=`${j.nome} vem de ${new URL(j.url).host}. O arquivo vai rodar no seu computador com as suas permissões, então só continue se confiar em quem fez a lista.`+(j.sha256?"":" Esta lista não traz sha256 para conferir o arquivo.");
+  d.returnValue="";
+  d.onclose=async()=>{if(d.returnValue!=="sim")return;await api.baixar(j.id);acompanhar(j.id)};
+  d.showModal();
+}
+async function acompanhar(id){
+  const p=await api.progresso(id);
+  if(p&&p.ativo){if(sel===id&&aba!=="listas")desenhar();setTimeout(()=>acompanhar(id),500)}else atualizar();
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{aba=b.dataset.aba;desenhar()});
+document.querySelectorAll(".adicionar").forEach(b=>b.onclick=()=>$("#arquivos").click());
+$("#busca").oninput=desenhar;
+$("#arquivos").onchange=async e=>{
+  const erros=[];
+  for(const f of e.target.files){const erro=await api.importar(f.name,await f.text());if(erro)erros.push(erro)}
+  e.target.value="";aba="loja";await atualizar();
+  if(erros.length)alert(erros.join("\n"));
+};
+addEventListener("pywebviewready",()=>{api=pywebview.api;atualizar()});
+</script></body></html>
