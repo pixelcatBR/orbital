@@ -2,6 +2,8 @@
 
 **A decentralized game catalog that brings multiple independent stores together in one place.**
 
+![print of orbital](printscreen.png)
+
 Orbital is an open platform for discovering and downloading games from decentralized catalogs. Add multiple stores, combine their listings, and access everything through a single interface.
 
 Stores are independent and can be hosted anywhere. Orbital doesn't host the games themselves — it simply connects users to the download sources provided by each catalog.
